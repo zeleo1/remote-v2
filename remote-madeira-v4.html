@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Madeira — Interactive Adventure Expeditions in Madeira Island</title>
+  <meta name="description" content="Coasteering, canyoning and rock climbing adventures in Madeira with Marcos Correia. Interactive adventure lab, live water/swell/altitude telemetry, and 5-question quiz." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,400;1,600;1,800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0D0C',
+            basalt: '#131917',
+            laurisilva: '#1A2421',
+            amber: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            },
+            atlantic: '#0284C7',
+            sand: '#F7F5F0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0A0D0C;
+      color: #F7F5F0;
+      overflow-x: hidden;
+    }
+
+    .glass-nav {
+      background: rgba(10, 13, 12, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 1.4s ease-in-out, transform 8s ease-out;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 34s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].adrenaline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].adrenaline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid #0A0D0C;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].adrenaline-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0D0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27322E;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D97706;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-obsidian">
+
+  <!-- ==================== TOP SCROLL PROGRESS TELEMETRY BAR ==================== -->
+  <div class="fixed top-0 inset-x-0 z-[60] h-[3px] bg-white/5 pointer-events-none">
+    <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-sky-400 w-0 transition-none"></div>
+  </div>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 py-5">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-obsidian font-serif font-black text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+          RM
+        </div>
+        <div>
+          <span class="font-serif text-xl font-bold tracking-tight text-white">Remote <em class="text-amber-400 font-normal">Madeira</em></span>
+          <span class="block text-[10px] font-mono uppercase tracking-[0.22em] text-stone-400 -mt-1">Outdoor Expeditions</span>
+        </div>
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-300">
+        <a href="#interactive-lab" class="hover:text-amber-400 transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i18n="nav_lab">Field Lab</span>
+        </a>
+        <a href="#activities" data-i18n="nav_adventures" class="hover:text-amber-400 transition">Adventures</a>
+        <a href="#matcher" data-i18n="nav_finder" class="hover:text-amber-400 transition">Adventure Quiz</a>
+        <a href="#map-section" data-i18n="nav_spots" class="hover:text-amber-400 transition">Island Spots</a>
+        <a href="#reviews" data-i18n="nav_reviews" class="hover:text-amber-400 transition">Reviews</a>
+        <a href="#faq" data-i18n="nav_faq" class="hover:text-amber-400 transition">FAQ</a>
+      </div>
+
+      <!-- Right Actions: Sound Toggle + Language Switcher (EN, FR, DE, PT) + Book Now -->
+      <div class="hidden md:flex items-center gap-2.5">
+        <!-- Ambient Sound Synth Button -->
+        <button id="soundToggleBtn" onclick="toggleAmbientSound()" title="Ambient Island Soundscape" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-stone-300 hover:text-amber-400 transition cursor-pointer flex items-center gap-1.5 text-xs font-mono">
+          <i id="soundIcon" data-lucide="volume-x" class="w-4 h-4"></i>
+          <span id="soundLabel" class="hidden xl:inline">SFX OFF</span>
+        </button>
+
+        <!-- Language Dropdown -->
+        <div class="relative" id="langDropdownWrap">
+          <button id="langBtn" onclick="toggleLangDropdown()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/15 transition flex items-center gap-2 cursor-pointer">
+            <span id="currentFlag">🇬🇧</span>
+            <span id="currentLangCode">EN</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400"></i>
+          </button>
+
+          <div id="langMenu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl bg-basalt border border-white/15 shadow-2xl py-1.5 z-50 overflow-hidden">
+            <button onclick="setLanguage('en')" class="lang-option w-full px-4 py-2.5 text-left text-xs font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-400 flex items-center justify-between transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇬🇧</span> English</span>
+              <span class="text-[10px] text-stone-500">EN</span>
+            </button>
+            <button onclick="setLanguage('fr')" class="lang-option w-full px-4 py-2.5 text-left text-xs font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-400 flex items-center justify-between transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇫🇷</span> Français</span>
+              <span class="text-[10px] text-stone-500">FR</span>
+            </button>
+            <button onclick="setLanguage('de')" class="lang-option w-full px-4 py-2.5 text-left text-xs font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-400 flex items-center justify-between transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇩🇪</span> Deutsch</span>
+              <span class="text-[10px] text-stone-500">DE</span>
+            </button>
+            <button onclick="setLanguage('pt')" class="lang-option w-full px-4 py-2.5 text-left text-xs font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-400 flex items-center justify-between transition cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇵🇹</span> Português</span>
+              <span class="text-[10px] text-stone-500">PT</span>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="openBookingModal('Coasteering')" class="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-semibold text-sm transition shadow-lg shadow-amber-500/25 flex items-center gap-2 cursor-pointer">
+          <span data-i18n="btn_book_now">Book Now</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Right Controls -->
+      <div class="flex md:hidden items-center gap-2">
+        <div class="flex items-center bg-white/5 border border-white/10 rounded-lg p-0.5 text-[11px] font-bold">
+          <button onclick="setLanguage('en')" class="px-2 py-1 rounded text-stone-300 hover:text-amber-400">EN</button>
+          <button onclick="setLanguage('fr')" class="px-2 py-1 rounded text-stone-300 hover:text-amber-400">FR</button>
+          <button onclick="setLanguage('de')" class="px-2 py-1 rounded text-stone-300 hover:text-amber-400">DE</button>
+          <button onclick="setLanguage('pt')" class="px-2 py-1 rounded text-stone-300 hover:text-amber-400">PT</button>
+        </div>
+        <button id="mobileMenuBtn" class="p-2 rounded-lg text-white hover:bg-white/10">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden bg-basalt/95 backdrop-blur-xl border-b border-white/10 px-6 pt-4 pb-6 space-y-4 mt-3">
+      <a href="#interactive-lab" data-i18n="nav_lab" class="block py-2 text-base font-medium text-emerald-400">Field Lab</a>
+      <a href="#activities" data-i18n="nav_adventures" class="block py-2 text-base font-medium text-stone-200">Adventures</a>
+      <a href="#matcher" data-i18n="nav_finder" class="block py-2 text-base font-medium text-amber-400">Adventure Quiz</a>
+      <a href="#map-section" data-i18n="nav_spots" class="block py-2 text-base font-medium text-stone-200">Island Spots</a>
+      <a href="#reviews" data-i18n="nav_reviews" class="block py-2 text-base font-medium text-stone-200">Reviews</a>
+      <a href="#faq" data-i18n="nav_faq" class="block py-2 text-base font-medium text-stone-200">FAQ</a>
+      <button onclick="openBookingModal('Coasteering')" data-i18n="btn_book_now" class="w-full py-3 rounded-xl bg-amber-500 text-obsidian font-bold text-center">
+        Book Now →
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO SECTION WITH INTERACTIVE PARALLAX & LIVE TELEMETRY ==================== -->
+  <header id="heroHeader" class="relative min-h-screen flex items-end pb-16 md:pb-24 pt-32 overflow-hidden">
+    <div id="heroSlides" class="absolute inset-0 z-0">
+      <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1920&q=80');"></div>
+      <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1920&q=80');"></div>
+      <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=1920&q=80');"></div>
+    </div>
+
+    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 to-black/40 z-10"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-obsidian/85 via-obsidian/30 to-transparent z-10"></div>
+
+    <div class="relative z-20 max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+      <div class="lg:col-span-8">
+        <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-stone-200 mb-6">
+          <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span data-i18n="hero_pill_status">Conditions Optimal</span>
+          </span>
+          <span class="text-white/30">|</span>
+          <span class="font-mono">32.76°N · 16.95°W</span>
+          <span class="hidden sm:inline text-white/30">|</span>
+          <span class="hidden sm:inline text-amber-400 font-semibold">★ 5.0 Google & TripAdvisor</span>
+        </div>
+
+        <h1 id="heroParallaxTitle" class="font-serif text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight text-white leading-[0.95] transition-transform duration-150 ease-out">
+          Madeira.<br>
+          <span data-i18n="hero_subtitle_em" class="italic font-normal text-amber-400">RAW and real.</span>
+        </h1>
+
+        <p data-i18n="hero_desc" class="mt-6 text-lg sm:text-xl text-stone-300 max-w-xl leading-relaxed font-light">
+          Coasteering, canyoning and volcanic rock climbing led by <strong class="text-white font-semibold">Marcos Correia</strong>—born and raised on these cliffs. Strictly small groups, zero mass tourism.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center gap-4">
+          <button onclick="playClickSfx(); openBookingModal('Coasteering')" class="px-8 py-4 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-base transition transform hover:-translate-y-0.5 shadow-xl shadow-amber-500/25 flex items-center gap-2.5 cursor-pointer">
+            <span data-i18n="hero_cta_primary">Check Availability</span>
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+          </button>
+          <a href="#matcher" onclick="playClickSfx()" class="px-7 py-4 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-white font-semibold text-base transition flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-amber-400"></i>
+            <span data-i18n="hero_cta_secondary">Take the 5-Question Quiz</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Interactive Live Island Pulse Card (Plastic Human / Editorial Lab Vibe) -->
+      <div class="lg:col-span-4">
+        <div class="float-slow rounded-3xl bg-basalt/85 backdrop-blur-xl border border-white/15 p-5 shadow-2xl">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-stone-400 pb-3 border-b border-white/10">
+            <span class="flex items-center gap-2 text-amber-400 font-bold">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+              <span data-i18n="pulse_title">Madeira Field Telemetry</span>
+            </span>
+            <span class="text-emerald-400">LIVE</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 my-3 text-center">
+            <button onclick="switchTelemetryZone('coast')" id="telBtnCoast" class="py-1.5 px-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500 text-obsidian transition cursor-pointer">
+              COAST
+            </button>
+            <button onclick="switchTelemetryZone('canyon')" id="telBtnCanyon" class="py-1.5 px-2 rounded-xl text-[11px] font-mono font-bold bg-white/5 text-stone-300 hover:bg-white/10 transition cursor-pointer">
+              CANYON
+            </button>
+            <button onclick="switchTelemetryZone('climb')" id="telBtnClimb" class="py-1.5 px-2 rounded-xl text-[11px] font-mono font-bold bg-white/5 text-stone-300 hover:bg-white/10 transition cursor-pointer">
+              CRAG
+            </button>
+          </div>
+
+          <div id="telemetryReadout" class="space-y-2.5 font-mono text-xs">
+            <div class="flex justify-between items-center bg-obsidian/70 px-3 py-2 rounded-xl border border-white/5">
+              <span class="text-stone-400" data-i18n="tel_temp">Water / Air</span>
+              <span id="telTempVal" class="text-white font-bold">21.4°C / 23°C</span>
+            </div>
+            <div class="flex justify-between items-center bg-obsidian/70 px-3 py-2 rounded-xl border border-white/5">
+              <span class="text-stone-400" data-i18n="tel_cond">Swell / Flow</span>
+              <span id="telCondVal" class="text-emerald-400 font-bold">0.8m · Calm</span>
+            </div>
+            <div class="flex justify-between items-center bg-obsidian/70 px-3 py-2 rounded-xl border border-white/5">
+              <span class="text-stone-400" data-i18n="tel_crowd">Crowd Index</span>
+              <span id="telCrowdVal" class="text-amber-400 font-bold">14% (Low)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide Controls & Quick Stats Bar -->
+      <div class="lg:col-span-12 mt-10 pt-8 border-t border-white/15 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="grid grid-cols-3 gap-6 sm:gap-12">
+          <div>
+            <div class="text-2xl sm:text-3xl font-serif font-bold text-white">Max 12</div>
+            <div data-i18n="stat_groups" class="text-xs text-stone-400 uppercase tracking-wider mt-0.5">Small Groups Only</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-serif font-bold text-amber-400">10+ Yrs</div>
+            <div data-i18n="stat_guide" class="text-xs text-stone-400 uppercase tracking-wider mt-0.5">Local Technical Guide</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-serif font-bold text-white">100%</div>
+            <div data-i18n="stat_gear" class="text-xs text-stone-400 uppercase tracking-wider mt-0.5">Photos & Gear Included</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="setHeroSlide(0)" class="hero-dot h-2 w-8 rounded-full bg-amber-400 transition-all" aria-label="Slide 1"></button>
+          <button onclick="setHeroSlide(1)" class="hero-dot h-2 w-2 rounded-full bg-white/40 hover:bg-white transition-all" aria-label="Slide 2"></button>
+          <button onclick="setHeroSlide(2)" class="hero-dot h-2 w-2 rounded-full bg-white/40 hover:bg-white transition-all" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== DIFFERENTIATORS STRIP ==================== -->
+  <section class="bg-basalt border-y border-white/10 py-10">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="flex items-start gap-4">
+        <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-400 shrink-0">
+          <i data-lucide="waves" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 data-i18n="feat1_t" class="font-bold text-white text-base">Slackline Over Water</h3>
+          <p data-i18n="feat1_d" class="text-sm text-stone-400 mt-1">The only coasteering in Madeira featuring an ocean slackline & boat access.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-400 shrink-0">
+          <i data-lucide="map-pin" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 data-i18n="feat2_t" class="font-bold text-white text-base">Born & Raised Local</h3>
+          <p data-i18n="feat2_d" class="text-sm text-stone-400 mt-1">Marcos knows every hidden cove, tide shift, and secret canyon route.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-400 shrink-0">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 data-i18n="feat3_t" class="font-bold text-white text-base">Quality Over Volume</h3>
+          <p data-i18n="feat3_d" class="text-sm text-stone-400 mt-1">Capped at 12 guests (4 for climbing) so you never wait in line at cliffs.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-400 shrink-0">
+          <i data-lucide="clock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 data-i18n="feat4_t" class="font-bold text-white text-base">Off-Peak Timing</h3>
+          <p data-i18n="feat4_d" class="text-sm text-stone-400 mt-1">We schedule around the crowds so you experience Madeira raw and quiet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NEW: INTERACTIVE ADRENALINE & ELEMENT SIMULATOR LAB ==================== -->
+  <section id="interactive-lab" class="py-24 max-w-7xl mx-auto px-6 reveal">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+      <div>
+        <span data-i18n="lab_eyebrow" class="text-xs font-mono font-bold uppercase tracking-[0.22em] text-emerald-400">Interactive Field Simulator</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-white mt-2">
+          <span data-i18n="lab_title">Dial in your</span> <em data-i18n="lab_title_em" class="text-amber-400 font-normal">thrill meter.</em>
+        </h2>
+      </div>
+      <p data-i18n="lab_sub" class="text-stone-400 max-w-md text-sm leading-relaxed">
+        Drag the adrenaline slider or inspect interactive hotspots on a Madeira expedition profile—even if you're just browsing out of curiosity.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <!-- Left: Interactive Adrenaline & Element Tuner -->
+      <div class="lg:col-span-5 rounded-3xl bg-basalt border border-white/10 p-7 flex flex-col justify-between shadow-2xl">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-stone-400" data-i18n="lab_slider_lbl">Adrenaline & Verticality</span>
+            <span id="thrillValueBadge" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 font-mono text-xs font-bold">LVL 05 · BALANCED</span>
+          </div>
+
+          <input id="thrillSlider" type="range" min="1" max="10" value="5" oninput="updateThrillLab(this.value)" class="adrenaline-slider w-full my-5" />
+
+          <div class="flex justify-between text-[11px] font-mono text-stone-500 mb-7">
+            <span data-i18n="lab_chill">01 · CHILL & SCENIC</span>
+            <span data-i18n="lab_mid">05 · FLOW</span>
+            <span data-i18n="lab_max">10 · FULL SEND</span>
+          </div>
+
+          <!-- Dynamic Live Metrics -->
+          <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-obsidian border border-white/10">
+              <div class="text-[11px] font-mono text-stone-400 uppercase" data-i18n="lab_metric_jump">Max Drop / Rappel</div>
+              <div id="metricDrop" class="text-2xl font-mono font-bold text-white mt-1">6m</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-obsidian border border-white/10">
+              <div class="text-[11px] font-mono text-stone-400 uppercase" data-i18n="lab_metric_pulse">Est. Heart Rate</div>
+              <div id="metricPulse" class="text-2xl font-mono font-bold text-amber-400 mt-1">132 BPM</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-obsidian border border-white/10">
+              <div class="text-[11px] font-mono text-stone-400 uppercase" data-i18n="lab_metric_opt">Optional Bypass</div>
+              <div id="metricOpt" class="text-sm font-mono font-bold text-emerald-400 mt-2">100% OPTIONAL</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-obsidian border border-white/10">
+              <div class="text-[11px] font-mono text-stone-400 uppercase" data-i18n="lab_metric_match">Best Fit</div>
+              <div id="metricMatch" class="text-sm font-mono font-bold text-sky-400 mt-2">Coasteering</div>
+            </div>
+          </div>
+
+          <p id="thrillNarrative" class="text-sm text-stone-300 leading-relaxed bg-laurisilva/60 p-4 rounded-2xl border border-white/10">
+            Sweet spot: swim through sea caves, try the ocean slackline, and take 4–6m jumps—with an easy scramble option at every single spot.
+          </p>
+        </div>
+
+        <button id="labBookBtn" onclick="openBookingModal('Coasteering')" class="mt-6 w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2">
+          <span id="labBookText">Book Coasteering (€70)</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Right: Interactive X-Ray Expedition Hotspot Canvas (Plastic Human Inspired) -->
+      <div class="lg:col-span-7 rounded-3xl bg-basalt border border-white/10 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 z-10">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-amber-400" data-i18n="xray_tag">Interactive Expedition Anatomy</span>
+            <h3 class="font-serif text-2xl font-bold text-white" data-i18n="xray_title">Tap any hotspot to inspect the terrain</h3>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-stone-300">4 ZONES</span>
+        </div>
+
+        <!-- Interactive SVG Terrain Diagram with Clickable Hotspots -->
+        <div class="relative rounded-2xl bg-obsidian border border-white/10 p-3 my-2">
+          <svg viewBox="0 0 800 320" class="w-full h-auto select-none">
+            <!-- Sky / Mountain Backdrop -->
+            <defs>
+              <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284C7" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#0A0D0C" stop-opacity="0.95" />
+              </linearGradient>
+              <linearGradient id="peakGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E2D28" />
+                <stop offset="100%" stop-color="#0F1614" />
+              </linearGradient>
+            </defs>
+
+            <!-- Ocean Floor -->
+            <rect x="0" y="195" width="800" height="125" fill="url(#oceanGrad)" />
+            <path d="M0,195 Q100,188 200,195 T400,195 T600,195 T800,195" fill="none" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6" />
+
+            <!-- Volcanic Peak & Canyon Gorge -->
+            <polygon points="0,320 0,130 140,55 270,135 380,40 530,175 430,220 260,210 0,240" fill="url(#peakGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+
+            <!-- Waterfall Line -->
+            <path d="M270,135 Q285,175 265,215" fill="none" stroke="#38BDF8" stroke-width="4" stroke-dasharray="6 4" />
+
+            <!-- Climbing Crag Ridge -->
+            <polyline points="380,40 445,88 530,175" fill="none" stroke="#34D399" stroke-width="3" />
+
+            <!-- HOTSPOT 1: OCEAN SLACKLINE (Coasteering) -->
+            <g class="cursor-pointer" onclick="selectHotspot('slackline')">
+              <circle cx="635" cy="175" r="20" fill="#F59E0B" fill-opacity="0.2" class="animate-ping" />
+              <circle cx="635" cy="175" r="10" fill="#F59E0B" stroke="#0A0D0C" stroke-width="2.5" />
+              <text x="635" y="148" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="bold" font-family="JetBrains Mono">01 · SLACKLINE</text>
+            </g>
+
+            <!-- HOTSPOT 2: WATERFALL RAPPEL (Canyoning) -->
+            <g class="cursor-pointer" onclick="selectHotspot('waterfall')">
+              <circle cx="272" cy="165" r="10" fill="#38BDF8" stroke="#0A0D0C" stroke-width="2.5" />
+              <text x="272" y="108" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="bold" font-family="JetBrains Mono">02 · RAPPEL</text>
+            </g>
+
+            <!-- HOTSPOT 3: BASALT CRAG (Climbing) -->
+            <g class="cursor-pointer" onclick="selectHotspot('crag')">
+              <circle cx="435" cy="82" r="10" fill="#34D399" stroke="#0A0D0C" stroke-width="2.5" />
+              <text x="455" y="64" text-anchor="middle" fill="#34D399" font-size="12" font-weight="bold" font-family="JetBrains Mono">03 · BASALT CRAG</text>
+            </g>
+
+            <!-- HOTSPOT 4: SEA CAVE & BOAT EXIT -->
+            <g class="cursor-pointer" onclick="selectHotspot('cave')">
+              <circle cx="520" cy="225" r="10" fill="#F472B6" stroke="#0A0D0C" stroke-width="2.5" />
+              <text x="520" y="255" text-anchor="middle" fill="#F472B6" font-size="12" font-weight="bold" font-family="JetBrains Mono">04 · SEA CAVE & BOAT</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Active Hotspot Inspector Box -->
+        <div id="hotspotDetailBox" class="mt-3 p-5 rounded-2xl bg-obsidian border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hsCode" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400">ZONE 01</span>
+              <h4 id="hsTitle" class="font-bold text-white text-base">Ocean Slackline Over Turquoise Water</h4>
+            </div>
+            <p id="hsDesc" class="text-xs sm:text-sm text-stone-300 mt-1.5 leading-relaxed">
+              Walk above crystal Atlantic water rigged with full safety backup. Even if you fall, it's straight into a warm splash!
+            </p>
+          </div>
+          <button id="hsActionBtn" onclick="openBookingModal('Coasteering')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-amber-500 hover:text-obsidian text-white font-semibold text-xs shrink-0 transition cursor-pointer">
+            Try This →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ACTIVITIES SHOWCASE ==================== -->
+  <section id="activities" class="py-24 max-w-7xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+      <div>
+        <span data-i18n="act_eyebrow" class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Signature Experiences</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-white mt-2">
+          <span data-i18n="act_title">Choose your next</span> <em data-i18n="act_title_em" class="text-amber-400 font-normal">adventure.</em>
+        </h2>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap gap-2 bg-basalt p-1.5 rounded-full border border-white/10">
+        <button onclick="filterActivities('all', this)" data-i18n="filter_all" class="filter-btn active px-5 py-2 rounded-full text-sm font-semibold bg-amber-500 text-obsidian transition">All (3)</button>
+        <button onclick="filterActivities('coasteering', this)" class="filter-btn px-5 py-2 rounded-full text-sm font-medium text-stone-300 hover:text-white transition">Coasteering</button>
+        <button onclick="filterActivities('canyoning', this)" class="filter-btn px-5 py-2 rounded-full text-sm font-medium text-stone-300 hover:text-white transition">Canyoning</button>
+        <button onclick="filterActivities('climbing', this)" class="filter-btn px-5 py-2 rounded-full text-sm font-medium text-stone-300 hover:text-white transition">Rock Climbing</button>
+      </div>
+    </div>
+
+    <!-- Activity Cards Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal">
+
+      <!-- Card 1: Coasteering -->
+      <article data-category="coasteering" class="activity-card group rounded-3xl bg-basalt border border-white/10 overflow-hidden flex flex-col justify-between hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1.5 shadow-2xl">
+        <div>
+          <div class="relative h-72 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1530870110042-98b2cb110834?auto=format&fit=crop&w=900&q=80" alt="Coasteering in Madeira" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-basalt via-transparent to-black/30"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span data-i18n="badge_popular" class="px-3 py-1 rounded-full bg-amber-500 text-obsidian text-xs font-bold uppercase tracking-wider">Most Popular</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-stone-200 font-medium">
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> 3.5 – 4 hrs</span>
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400"></i> Beginner Friendly</span>
+            </div>
+          </div>
+
+          <div class="p-7">
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Boat Ride Included</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Ocean Slackline</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Up to 10m Jumps</span>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-white">Coasteering</h3>
+            <p data-i18n="card_coast_desc" class="text-sm text-stone-400 mt-2 leading-relaxed">
+              Swim into sea caves, traverse volcanic cliffs, test your balance on Madeira's only ocean slackline, and jump into crystal-clear Atlantic waters. All jumps are optional.
+            </p>
+          </div>
+        </div>
+
+        <div class="px-7 pb-7 pt-4 border-t border-white/10 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-stone-400 block">All gear + photos</span>
+            <span class="text-2xl font-bold text-white">€70</span> <span class="text-xs text-stone-400">/ person</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openDetailsModal('coasteering')" data-i18n="btn_details" class="px-3.5 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold text-white transition cursor-pointer">
+              Details
+            </button>
+            <button onclick="openBookingModal('Coasteering')" data-i18n="btn_book" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian text-xs font-bold transition cursor-pointer">
+              Book →
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Canyoning -->
+      <article data-category="canyoning" class="activity-card group rounded-3xl bg-basalt border border-white/10 overflow-hidden flex flex-col justify-between hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1.5 shadow-2xl">
+        <div>
+          <div class="relative h-72 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=80" alt="Canyoning Waterfalls Madeira" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-basalt via-transparent to-black/30"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-bold uppercase tracking-wider">Levels 2 → 4</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-stone-200 font-medium">
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> 4 – 5 hrs</span>
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400"></i> All Levels</span>
+            </div>
+          </div>
+
+          <div class="p-7">
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Waterfall Rappels</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Natural Rock Slides</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Laurisilva Forest</span>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-white">Canyoning</h3>
+            <p data-i18n="card_canyon_desc" class="text-sm text-stone-400 mt-2 leading-relaxed">
+              Descend deep into Madeira's ancient emerald valleys. Rappel down roaring waterfalls, slide through sculpted basalt chutes, and plunge into pure mountain pools.
+            </p>
+          </div>
+        </div>
+
+        <div class="px-7 pb-7 pt-4 border-t border-white/10 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-stone-400 block">From</span>
+            <span class="text-2xl font-bold text-white">€70</span> <span class="text-xs text-stone-400">/ person</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openDetailsModal('canyoning')" data-i18n="btn_details" class="px-3.5 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold text-white transition cursor-pointer">
+              Details
+            </button>
+            <button onclick="openBookingModal('Canyoning')" data-i18n="btn_book" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian text-xs font-bold transition cursor-pointer">
+              Book →
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3: Rock Climbing -->
+      <article data-category="climbing" class="activity-card group rounded-3xl bg-basalt border border-white/10 overflow-hidden flex flex-col justify-between hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1.5 shadow-2xl">
+        <div>
+          <div class="relative h-72 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80" alt="Rock Climbing Madeira" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-basalt via-transparent to-black/30"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="px-3 py-1 rounded-full bg-teal-500 text-obsidian text-xs font-bold uppercase tracking-wider">Max 4 Guests</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-stone-200 font-medium">
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> 3.5 hrs</span>
+              <span class="flex items-center gap-1 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-lg"><i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400"></i> Beginner to Pro</span>
+            </div>
+          </div>
+
+          <div class="p-7">
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Volcanic Basalt</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Ocean Horizon</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/5 text-stone-300 border border-white/10">Private Feel</span>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-white">Rock Climbing</h3>
+            <p data-i18n="card_climb_desc" class="text-sm text-stone-400 mt-2 leading-relaxed">
+              Scale dramatic volcanic crags suspended above the Atlantic or high in the peaks. Routes tailored strictly to your grade with 1-on-1 coaching from Marcos.
+            </p>
+          </div>
+        </div>
+
+        <div class="px-7 pb-7 pt-4 border-t border-white/10 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-stone-400 block">Ultra-small group</span>
+            <span class="text-2xl font-bold text-white">€80</span> <span class="text-xs text-stone-400">/ person</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openDetailsModal('climbing')" data-i18n="btn_details" class="px-3.5 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold text-white transition cursor-pointer">
+              Details
+            </button>
+            <button onclick="openBookingModal('Rock Climbing')" data-i18n="btn_book" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian text-xs font-bold transition cursor-pointer">
+              Book →
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Private Groups & Combo Banner -->
+    <div class="mt-12 rounded-3xl bg-gradient-to-r from-laurisilva via-basalt to-laurisilva border border-amber-500/25 p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 reveal">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Private Expeditions & Multi-Day Combos
+        </div>
+        <h3 data-i18n="combo_title" class="font-serif text-2xl sm:text-3xl font-bold text-white">Want the canyon or coastline all to yourselves?</h3>
+        <p data-i18n="combo_desc" class="text-stone-300 text-sm sm:text-base mt-2">
+          Book a private session for couples, families, or friends—or combine <strong class="text-white">Coasteering + Canyoning</strong> across two days and save 10%.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <button onclick="openBookingModal('2-Day Adventure Combo')" class="px-6 py-3.5 rounded-full bg-white text-obsidian font-bold text-sm hover:bg-stone-200 transition cursor-pointer">
+          Book 2-Day Combo
+        </button>
+        <a href="https://wa.me/351961280511?text=Hi%20Marcos!%20I'm%20interested%20in%20a%20private%20group%20adventure%20in%20Madeira." target="_blank" class="px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-sm transition flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Marcos
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5-QUESTION INTERACTIVE ADVENTURE QUIZ ==================== -->
+  <section id="matcher" class="py-24 bg-basalt border-y border-white/10">
+    <div class="max-w-3xl mx-auto px-6 reveal">
+      <div class="text-center mb-10">
+        <span data-i18n="quiz_eyebrow" class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Interactive 5-Question Quiz</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-white mt-2">
+          <span data-i18n="quiz_title">Which adventure</span> <em data-i18n="quiz_title_em" class="text-amber-400 font-normal">fits you best?</em>
+        </h2>
+        <p data-i18n="quiz_sub" class="text-stone-400 mt-3 text-sm sm:text-base">Answer 5 quick questions and discover whether Coasteering, Canyoning, or Rock Climbing is your ideal match in Madeira.</p>
+      </div>
+
+      <div class="rounded-3xl bg-obsidian border border-white/10 p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <div id="quizPlayView">
+          <div class="flex items-center justify-between text-xs font-semibold text-stone-400 mb-3">
+            <span id="quizStepLabel">Question 1 of 5</span>
+            <span id="quizPercentLabel" class="text-amber-400 font-mono">20%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-8">
+            <div id="quizProgressBar" class="h-full bg-amber-500 transition-all duration-500 rounded-full" style="width: 20%;"></div>
+          </div>
+
+          <h3 id="quizQuestionText" class="font-serif text-2xl sm:text-3xl font-bold text-white mb-6 leading-snug">
+            1. What kind of landscape calls to you most?
+          </h3>
+
+          <div id="quizOptionsList" class="space-y-3"></div>
+
+          <div class="mt-8 flex items-center justify-between">
+            <button id="quizBackBtn" onclick="prevQuestion()" class="hidden text-xs font-semibold text-stone-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-i18n="quiz_back">Previous question</span>
+            </button>
+            <span class="text-xs text-stone-500 ml-auto" data-i18n="quiz_hint">Click an option to continue</span>
+          </div>
+        </div>
+
+        <div id="quizResultView" class="hidden">
+          <div class="flex flex-col md:flex-row gap-8 items-center">
+            <div class="w-full md:w-2/5 h-60 rounded-2xl overflow-hidden border border-white/15 shrink-0 relative">
+              <img id="resImage" src="" alt="Matched Adventure" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-500 text-obsidian text-xs font-bold uppercase tracking-wider">
+                <span id="resMatchBadge">98% Match</span>
+              </div>
+            </div>
+
+            <div class="flex-1">
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-400" data-i18n="quiz_result_tag">Your Ideal Madeira Adventure</span>
+              <h3 id="resTitle" class="font-serif text-3xl sm:text-4xl font-bold text-white mt-1">Coasteering</h3>
+              <p id="resDesc" class="text-sm text-stone-300 mt-3 leading-relaxed"></p>
+
+              <div class="mt-5 space-y-2 pt-4 border-t border-white/10">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-stone-300 font-medium">Coasteering</span>
+                  <span id="scoreCoastTxt" class="text-amber-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div id="scoreCoastBar" class="h-full bg-amber-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs font-mono pt-1">
+                  <span class="text-stone-300 font-medium">Canyoning</span>
+                  <span id="scoreCanyonTxt" class="text-sky-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div id="scoreCanyonBar" class="h-full bg-sky-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs font-mono pt-1">
+                  <span class="text-stone-300 font-medium">Rock Climbing</span>
+                  <span id="scoreClimbTxt" class="text-emerald-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div id="scoreClimbBar" class="h-full bg-emerald-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="mt-7 flex flex-wrap items-center gap-3">
+                <button id="resBookBtn" class="px-6 py-3.5 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                  Book Now →
+                </button>
+                <button onclick="resetQuiz()" class="px-5 py-3.5 rounded-full border border-white/15 hover:bg-white/10 text-xs font-semibold text-stone-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span data-i18n="quiz_retake">Retake Quiz</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE ISLAND SPOTS MAP ==================== -->
+  <section id="map-section" class="py-24 max-w-7xl mx-auto px-6 reveal">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-5">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Local Knowledge</span>
+        <h2 class="font-serif text-4xl font-bold text-white mt-2">
+          Where we take you <em class="text-amber-400 font-normal">off the map.</em>
+        </h2>
+        <p class="text-stone-400 text-sm sm:text-base mt-4 leading-relaxed">
+          Click the pins on Madeira Island to preview our operating zones. We choose the exact spot each morning based on swell, wind, and rainfall.
+        </p>
+
+        <div id="spotCard" class="mt-8 p-6 rounded-3xl bg-basalt border border-white/10">
+          <div class="flex items-center justify-between">
+            <span id="spotBadge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 text-amber-400">East Coast · Coasteering</span>
+            <span id="spotDrive" class="text-xs text-stone-400 font-mono">30 min from Funchal</span>
+          </div>
+          <h3 id="spotTitle" class="font-serif text-2xl font-bold text-white mt-3">Baía d'Abra / Caniçal</h3>
+          <p id="spotDesc" class="text-sm text-stone-300 mt-2 leading-relaxed">
+            Dramatic volcanic peninsulas, sheltered turquoise coves, and crystal visibility. Accessed via boat so you skip the tourist crowds.
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="relative rounded-3xl bg-basalt border border-white/10 p-6 sm:p-10 overflow-hidden">
+          <div class="text-xs text-stone-500 font-mono uppercase tracking-widest mb-4 flex justify-between">
+            <span>Madeira Island · 32.7607° N, 16.9595° W</span>
+            <span class="text-amber-400">Click pins to explore</span>
+          </div>
+
+          <svg viewBox="0 0 800 360" class="w-full h-auto drop-shadow-2xl">
+            <line x1="0" y1="90" x2="800" y2="90" stroke="rgba(255,255,255,0.04)" />
+            <line x1="0" y1="180" x2="800" y2="180" stroke="rgba(255,255,255,0.04)" />
+            <line x1="0" y1="270" x2="800" y2="270" stroke="rgba(255,255,255,0.04)" />
+
+            <path d="M 85,185 C 120,145 190,120 280,115 C 370,110 450,118 540,132 C 620,144 690,152 745,142 C 755,140 765,148 750,158 C 700,175 630,192 550,210 C 460,228 380,235 280,225 C 190,215 115,212 85,185 Z"
+                  fill="#1C2623" stroke="#F59E0B" stroke-width="2" stroke-opacity="0.45" />
+
+            <g class="cursor-pointer" onclick="selectSpot('funchal')">
+              <circle cx="470" cy="216" r="7" fill="#94A3B8" />
+              <text x="470" y="242" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="Inter">Funchal (Base)</text>
+            </g>
+
+            <g class="cursor-pointer" onclick="selectSpot('coasteering')">
+              <circle cx="715" cy="152" r="14" fill="#F59E0B" fill-opacity="0.25" class="animate-ping" />
+              <circle cx="715" cy="152" r="8" fill="#F59E0B" stroke="#0A0D0C" stroke-width="2" />
+              <text x="700" y="128" text-anchor="middle" fill="#FBBF24" font-size="13" font-weight="bold" font-family="Inter">Coasteering</text>
+            </g>
+
+            <g class="cursor-pointer" onclick="selectSpot('canyoning')">
+              <circle cx="410" cy="145" r="8" fill="#38BDF8" stroke="#0A0D0C" stroke-width="2" />
+              <text x="410" y="125" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="bold" font-family="Inter">Canyoning Valleys</text>
+            </g>
+
+            <g class="cursor-pointer" onclick="selectSpot('climbing')">
+              <circle cx="535" cy="165" r="8" fill="#34D399" stroke="#0A0D0C" stroke-width="2" />
+              <text x="545" y="146" text-anchor="middle" fill="#34D399" font-size="13" font-weight="bold" font-family="Inter">Climbing Crags</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WHY MARCOS / STORY ==================== -->
+  <section id="why" class="py-24 bg-basalt border-y border-white/10">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center reveal">
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=80" alt="Marcos Correia Local Guide Madeira" class="w-full h-[500px] object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-obsidian/85 backdrop-blur-md border border-white/10">
+            <div class="font-serif text-xl font-bold text-white">Marcos Correia</div>
+            <div class="text-xs text-amber-400 font-semibold uppercase tracking-wider mt-0.5">Founder & Certified Technical Guide</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Why Remote Madeira</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-white mt-2 leading-tight">
+          This isn't just a tour.<br>
+          <em class="text-amber-400 font-normal">It's his island.</em>
+        </h2>
+
+        <p class="text-stone-300 text-base sm:text-lg mt-6 leading-relaxed">
+          Remote Madeira was founded by Marcos Correia after more than a decade exploring Madeira's steepest canyons, sea cliffs, and hidden volcanic routes. While big agencies herd 30+ tourists through the same crowded spots, Marcos built Remote Madeira around <strong class="text-white">intimacy, safety, and local soul</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+          <div class="p-5 rounded-2xl bg-obsidian border border-white/10">
+            <div class="text-amber-400 font-bold text-base">Certified Rope & Rescue</div>
+            <p class="text-sm text-stone-400 mt-1">Full professional liability insurance & certified technical mountain/canyon credentials.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian border border-white/10">
+            <div class="text-amber-400 font-bold text-base">Free Photo & Video Pack</div>
+            <p class="text-sm text-stone-400 mt-1">We shoot your jumps and rappels so you stay present—and receive HD photos the same day.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian border border-white/10">
+            <div class="text-amber-400 font-bold text-base">No Hidden Fees</div>
+            <p class="text-sm text-stone-400 mt-1">Wetsuits, harnesses, helmets, shoes, boat transfers, and insurance are all included.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian border border-white/10">
+            <div class="text-amber-400 font-bold text-base">48h Free Cancellation</div>
+            <p class="text-sm text-stone-400 mt-1">Plans change. Cancel free up to 48 hours prior—or reschedule if weather shifts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SOCIAL PROOF & REVIEWS ==================== -->
+  <section id="reviews" class="py-24 max-w-7xl mx-auto px-6 reveal">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">5.0 ★ Rated Across Platforms</span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-bold text-white mt-2">
+        Trusted by adventurers from <em class="text-amber-400 font-normal">around the world.</em>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="p-7 rounded-3xl bg-basalt border border-white/10 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-amber-400 tracking-widest text-sm">★★★★★</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-blue-500/20 text-blue-300">Google Review</span>
+          </div>
+          <p class="text-stone-300 text-sm leading-relaxed">
+            "What an experience! This was our first time coasteering and everything about it was breathtaking. Marcos was calm, patient, very knowledgeable, funny and professional, making sure we all felt safe at every part."
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-white/10 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-amber-500 text-obsidian font-bold flex items-center justify-center text-sm">E</div>
+          <div>
+            <div class="text-sm font-bold text-white">Efi Ntoumouzi</div>
+            <div class="text-xs text-stone-400">Coasteering · Verified Guest</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-7 rounded-3xl bg-basalt border border-white/10 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-amber-400 tracking-widest text-sm">★★★★★</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">TripAdvisor</span>
+          </div>
+          <p class="text-stone-300 text-sm leading-relaxed">
+            "Remote Madeira is awesome! Canyoning was incredible — rappelling down waterfalls, jumps and slides. We finished the day off having poncha with Marcos and João at a local bar. Fabulous start to end!"
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-white/10 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-400 text-obsidian font-bold flex items-center justify-center text-sm">M</div>
+          <div>
+            <div class="text-sm font-bold text-white">Maddie Sanders</div>
+            <div class="text-xs text-stone-400">Canyoning · Verified Guest</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-7 rounded-3xl bg-basalt border border-white/10 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-amber-400 tracking-widest text-sm">★★★★★</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-blue-500/20 text-blue-300">Google Review</span>
+          </div>
+          <p class="text-stone-300 text-sm leading-relaxed">
+            "We had an amazing climbing day on Madeira. The routes were spot on for our level and the natural surroundings were simply breathtaking. We felt safe, comfortable, and well looked after the whole time."
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-white/10 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-sky-400 text-obsidian font-bold flex items-center justify-center text-sm">F</div>
+          <div>
+            <div class="text-sm font-bold text-white">Falco Bartsch</div>
+            <div class="text-xs text-stone-400">Rock Climbing · Verified Guest</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== IN ACTION GALLERY MARQUEE ==================== -->
+  <section class="py-16 bg-basalt border-y border-white/10 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 mb-8 flex items-center justify-between">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">@remotemadeira</span>
+        <h2 class="font-serif text-3xl font-bold text-white mt-1">Feel the <em class="text-amber-400 font-normal">action.</em></h2>
+      </div>
+      <a href="https://www.instagram.com/remotemadeira" target="_blank" class="px-4 py-2 rounded-full border border-white/15 hover:border-amber-400 text-xs font-semibold text-white transition">
+        Follow on Instagram →
+      </a>
+    </div>
+
+    <div class="animate-marquee gap-5 px-4">
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 1" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Cliff Jump · 8m</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 2" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Waterfall Rappel</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 3" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Basalt Crags</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 4" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Ocean Slackline</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 1" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Cliff Jump · 8m</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 2" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Waterfall Rappel</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 3" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Basalt Crags</span>
+      </div>
+      <div class="w-64 h-80 rounded-2xl overflow-hidden relative shrink-0 border border-white/10">
+        <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="Action 4" />
+        <span class="absolute bottom-3 left-3 text-xs font-bold bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg">Ocean Slackline</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE FAQ ==================== -->
+  <section id="faq" class="py-24 max-w-4xl mx-auto px-6 reveal">
+    <div class="text-center mb-12">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Good To Know</span>
+      <h2 class="font-serif text-4xl font-bold text-white mt-2">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="space-y-4">
+      <details class="group rounded-2xl bg-basalt border border-white/10 p-6 open:border-amber-500/40 transition">
+        <summary class="flex items-center justify-between font-bold text-white cursor-pointer list-none">
+          <span>Do I need prior experience for Coasteering or Canyoning?</span>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-amber-400 group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-sm text-stone-300 mt-4 leading-relaxed">
+          Not at all. Most of our guests are first-timers! Every jump in coasteering is 100% optional (there is always an easy scramble down), and in canyoning Marcos teaches you full rappelling technique before we enter the first waterfall. Basic swimming ability is required for coasteering.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl bg-basalt border border-white/10 p-6 open:border-amber-500/40 transition">
+        <summary class="flex items-center justify-between font-bold text-white cursor-pointer list-none">
+          <span>What should I bring on the day?</span>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-amber-400 group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-sm text-stone-300 mt-4 leading-relaxed">
+          Just bring swimwear, a towel, dry clothes for afterwards, and water/snacks. We supply all technical equipment: thick 5mm wetsuits, neoprene socks, canyoning/coasteering footwear, helmets, harnesses, buoyancy aids, and GoPro/action photos.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl bg-basalt border border-white/10 p-6 open:border-amber-500/40 transition">
+        <summary class="flex items-center justify-between font-bold text-white cursor-pointer list-none">
+          <span>What happens if ocean swell or mountain weather changes?</span>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-amber-400 group-open:rotate-180 transition"></i>
+        </summary>
+        <p class="text-sm text-stone-300 mt-4 leading-relaxed">
+          Safety comes first. Because Madeira has microclimates, we can often switch to a sheltered coast or canyon. If conditions are unsafe across the island, we reschedule at no cost or issue a 100% refund.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-basalt border-t border-white/10 pt-16 pb-12">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="md:col-span-2">
+        <span class="font-serif text-2xl font-bold text-white">Remote <em class="text-amber-400 font-normal">Madeira</em></span>
+        <p class="text-sm text-stone-400 mt-3 max-w-sm leading-relaxed">
+          Authentic small-group outdoor adventures in Madeira Island. Coasteering, canyoning, and rock climbing led by local guide Marcos Correia.
+        </p>
+        <div class="flex items-center gap-3 mt-6">
+          <a href="https://www.instagram.com/remotemadeira" target="_blank" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500 hover:text-obsidian text-stone-300 transition">
+            <i data-lucide="instagram" class="w-5 h-5"></i>
+          </a>
+          <a href="https://wa.me/351961280511" target="_blank" class="p-2.5 rounded-xl bg-white/5 hover:bg-emerald-500 hover:text-obsidian text-stone-300 transition">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </a>
+          <a href="mailto:remotemadeira4@gmail.com" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500 hover:text-obsidian text-stone-300 transition">
+            <i data-lucide="mail" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Adventures</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><button onclick="openBookingModal('Coasteering')" class="hover:text-amber-400 transition">Coasteering (€70)</button></li>
+          <li><button onclick="openBookingModal('Canyoning')" class="hover:text-amber-400 transition">Canyoning (€70)</button></li>
+          <li><button onclick="openBookingModal('Rock Climbing')" class="hover:text-amber-400 transition">Rock Climbing (€80)</button></li>
+          <li><button onclick="openBookingModal('2-Day Adventure Combo')" class="hover:text-amber-400 transition">2-Day Island Combo</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Direct Contact</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li>Base: Funchal, Madeira</li>
+          <li><a href="https://wa.me/351961280511" class="text-white hover:text-amber-400 transition">+351 961 280 511</a></li>
+          <li><a href="mailto:remotemadeira4@gmail.com" class="hover:text-amber-400 transition">remotemadeira4@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+      <p>© 2026 Remote Madeira. All rights reserved. RNAAT Licensed Outdoor Operator.</p>
+      <p>Madeira Island · Portugal</p>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING WHATSAPP ==================== -->
+  <a href="https://wa.me/351961280511?text=Hi%20Marcos!%20I'd%20like%20to%20ask%20about%20an%20adventure%20in%20Madeira." target="_blank" aria-label="Chat on WhatsApp" class="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-obsidian shadow-2xl shadow-emerald-500/30 flex items-center justify-center transition transform hover:scale-110">
+    <i data-lucide="message-circle" class="w-7 h-7"></i>
+  </a>
+
+  <!-- ==================== BOOKING & DETAILS MODALS ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-lg rounded-3xl bg-basalt border border-white/15 p-6 sm:p-8 shadow-2xl">
+      <button onclick="closeBookingModal()" class="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-stone-300 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Instant Reservation</span>
+      <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">Book Your Spot</h3>
+      <p class="text-xs text-stone-400 mt-1">Small groups · Free cancellation up to 48h prior.</p>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)" class="mt-6 space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-stone-300 block mb-1.5">Activity</label>
+          <select id="bookActivity" onchange="updateTotal()" class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none">
+            <option value="Coasteering" data-price="70">Coasteering — €70 / person</option>
+            <option value="Canyoning" data-price="70">Canyoning — €70 / person</option>
+            <option value="Rock Climbing" data-price="80">Rock Climbing — €80 / person</option>
+            <option value="2-Day Adventure Combo" data-price="126">2-Day Combo (Coasteering + Canyoning) — €126 / person</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-stone-300 block mb-1.5">Preferred Date</label>
+            <input type="date" id="bookDate" required class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-300 block mb-1.5">Guests</label>
+            <input type="number" id="bookGuests" min="1" max="12" value="2" onchange="updateTotal()" oninput="updateTotal()" required class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-semibold text-stone-300 block mb-1.5">Your Name</label>
+            <input type="text" id="bookName" placeholder="Alex Silva" required class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-300 block mb-1.5">Hotel / Pickup Area</label>
+            <input type="text" id="bookPickup" placeholder="Funchal / Lido" class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-sm text-white focus:border-amber-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-obsidian border border-white/10 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-stone-400 block">Estimated Total (All gear included)</span>
+            <span id="bookTotal" class="text-2xl font-bold text-amber-400">€140</span>
+          </div>
+          <span class="text-xs text-emerald-400 font-semibold">No upfront fee via WhatsApp</span>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian font-bold text-sm transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+          <span>Confirm & Send to Marcos on WhatsApp</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-3xl bg-basalt border border-white/15 p-6 sm:p-8 shadow-2xl">
+      <button onclick="closeDetailsModal()" class="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-stone-300 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <span id="detBadge" class="text-xs font-bold uppercase tracking-widest text-amber-400">Activity Guide</span>
+      <h3 id="detTitle" class="font-serif text-3xl font-bold text-white mt-1">Coasteering</h3>
+      <p id="detBody" class="text-sm text-stone-300 mt-4 leading-relaxed"></p>
+      <div class="mt-6 p-4 rounded-2xl bg-obsidian border border-white/10">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Included in Your Ticket</div>
+        <ul id="detList" class="text-sm text-stone-300 space-y-1.5"></ul>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button onclick="closeDetailsModal()" class="px-5 py-3 rounded-xl border border-white/15 text-sm font-semibold text-stone-300 hover:text-white cursor-pointer">Close</button>
+        <button id="detBookBtn" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian text-sm font-bold cursor-pointer">Book This Activity →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    lucide.createIcons();
+
+    // ==================== 1. SCROLL PROGRESS + HERO MOUSE PARALLAX ====================
+    const scrollProgressBar = document.getElementById('scrollProgressBar');
+    const heroHeader = document.getElementById('heroHeader');
+    const heroParallaxTitle = document.getElementById('heroParallaxTitle');
+
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      scrollProgressBar.style.width = `${pct}%`;
+
+      if (window.scrollY > 40) {
+        navbar.classList.add('glass-nav', 'py-3.5');
+        navbar.classList.remove('py-5');
+      } else {
+        navbar.classList.remove('glass-nav', 'py-3.5');
+        navbar.classList.add('py-5');
+      }
+    });
+
+    if (heroHeader && heroParallaxTitle) {
+      heroHeader.addEventListener('mousemove', (e) => {
+        const rect = heroHeader.getBoundingClientRect();
+        const xNorm = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const yNorm = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        heroParallaxTitle.style.transform = `translate3d(${xNorm * 10}px, ${yNorm * 7}px, 0)`;
+      });
+      heroHeader.addEventListener('mouseleave', () => {
+        heroParallaxTitle.style.transform = 'translate3d(0, 0, 0)';
+      });
+    }
+
+    // ==================== 2. WEB AUDIO AMBIENT OCEAN / WIND SYNTHESIZER ====================
+    let audioCtx = null;
+    let ambientGain = null;
+    let isAmbientPlaying = false;
+
+    function playClickSfx() {
+      if (!isAmbientPlaying || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.06);
+      g.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.07);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.075);
+    }
+
+    function toggleAmbientSound() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        // Pink-ish noise buffer for gentle Atlantic wave / mountain breeze
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 380;
+
+        ambientGain = audioCtx.createGain();
+        ambientGain.gain.value = 0.0001;
+
+        whiteNoise.connect(filter);
+        filter.connect(ambientGain);
+        ambientGain.connect(audioCtx.destination);
+        whiteNoise.start(0);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      isAmbientPlaying = !isAmbientPlaying;
+      const now = audioCtx.currentTime;
+      ambientGain.gain.cancelScheduledValues(now);
+      ambientGain.gain.setTargetAtTime(isAmbientPlaying ? 0.35 : 0.0001, now, 0.25);
+
+      document.getElementById('soundLabel').textContent = isAmbientPlaying ? 'SFX ON' : 'SFX OFF';
+      const iconEl = document.getElementById('soundIcon');
+      iconEl.setAttribute('data-lucide', isAmbientPlaying ? 'volume-2' : 'volume-x');
+      lucide.createIcons();
+    }
+
+    // ==================== 3. LIVE TELEMETRY SWITCHER ====================
+    const telemetryData = {
+      coast: { temp: '21.4°C / 23°C', cond: '0.8m · Calm', crowd: '14% (Low)' },
+      canyon: { temp: '16.2°C / 20°C', cond: 'Optimal Flow', crowd: '18% (Quiet)' },
+      climb: { temp: '22.0°C / 24°C', cond: 'Dry Basalt · Sun', crowd: 'Max 4 Guests' }
+    };
+
+    function switchTelemetryZone(zone) {
+      playClickSfx();
+      const d = telemetryData[zone];
+      document.getElementById('telTempVal').textContent = d.temp;
+      document.getElementById('telCondVal').textContent = d.cond;
+      document.getElementById('telCrowdVal').textContent = d.crowd;
+
+      ['coast', 'canyon', 'climb'].forEach(k => {
+        const btn = document.getElementById('telBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (k === zone) {
+          btn.className = 'py-1.5 px-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500 text-obsidian transition cursor-pointer';
+        } else {
+          btn.className = 'py-1.5 px-2 rounded-xl text-[11px] font-mono font-bold bg-white/5 text-stone-300 hover:bg-white/10 transition cursor-pointer';
+        }
+      });
+    }
+
+    // ==================== 4. INTERACTIVE THRILL SLIDER & ANATOMY HOTSPOTS ====================
+    function updateThrillLab(val) {
+      playClickSfx();
+      const n = parseInt(val, 10);
+      const badge = document.getElementById('thrillValueBadge');
+      const drop = document.getElementById('metricDrop');
+      const pulse = document.getElementById('metricPulse');
+      const opt = document.getElementById('metricOpt');
+      const match = document.getElementById('metricMatch');
+      const narrative = document.getElementById('thrillNarrative');
+      const bookBtn = document.getElementById('labBookBtn');
+      const bookText = document.getElementById('labBookText');
+
+      const pad = String(n).padStart(2, '0');
+      const bpm = 104 + n * 6;
+      pulse.textContent = `${bpm} BPM`;
+
+      if (n <= 3) {
+        badge.textContent = `LVL ${pad} · SCENIC FLOW`;
+        drop.textContent = '1–3m';
+        opt.textContent = 'JUMPS OPTIONAL';
+        match.textContent = 'Coasteering / L2 Canyon';
+        narrative.textContent = 'Relaxed pace, turquoise coves or gentle forest streams, scenic boat views, and zero pressure to take high jumps.';
+        bookText.textContent = 'Book Coasteering (€70)';
+        bookBtn.onclick = () => openBookingModal('Coasteering');
+      } else if (n <= 7) {
+        badge.textContent = `LVL ${pad} · BALANCED`;
+        drop.textContent = `${4 + n}m`;
+        opt.textContent = '100% OPTIONAL';
+        match.textContent = 'Canyoning / Coasteering';
+        narrative.textContent = 'Sweet spot: swim through sea caves, rappel down waterfalls, try the ocean slackline, and pick your jump height.';
+        bookText.textContent = 'Book Canyoning (€70)';
+        bookBtn.onclick = () => openBookingModal('Canyoning');
+      } else {
+        badge.textContent = `LVL ${pad} · FULL SEND`;
+        drop.textContent = n >= 9 ? '10m+ / Crag' : '8–10m';
+        opt.textContent = 'GUIDED PUSH';
+        match.textContent = 'Rock Climbing / Pro';
+        narrative.textContent = 'Maximum adrenaline: big cliff exits, technical waterfall descents, or steep volcanic basalt routes with Marcos.';
+        bookText.textContent = 'Book Rock Climbing (€80)';
+        bookBtn.onclick = () => openBookingModal('Rock Climbing');
+      }
+    }
+
+    const hotspots = {
+      slackline: {
+        code: 'ZONE 01 · COASTLINE',
+        title: 'Ocean Slackline Over Turquoise Water',
+        desc: 'Walk above crystal Atlantic water rigged with full safety backup. Even if you fall, it is straight into a warm splash!',
+        act: 'Coasteering'
+      },
+      waterfall: {
+        code: 'ZONE 02 · LAURISILVA GORGE',
+        title: 'Cascade Waterfall Rappelling',
+        desc: 'Descend ropes right beside flowing mountain water inside ancient Madeira gorges—Marcos teaches every step before the first drop.',
+        act: 'Canyoning'
+      },
+      crag: {
+        code: 'ZONE 03 · VOLCANIC RIDGE',
+        title: 'Atlantic Basalt Climbing Routes',
+        desc: 'Grippy volcanic rock with dramatic ocean or mountain backdrops. Capped at 4 guests max so every climber gets personal attention.',
+        act: 'Rock Climbing'
+      },
+      cave: {
+        code: 'ZONE 04 · HIDDEN COVES',
+        title: 'Sea Caves & Boat Return',
+        desc: 'Swim into sculpted sea grottoes and cruise back along the cliffs by boat—skipping long backtracks and tourist crowds.',
+        act: 'Coasteering'
+      }
+    };
+
+    function selectHotspot(key) {
+      playClickSfx();
+      const h = hotspots[key];
+      document.getElementById('hsCode').textContent = h.code;
+      document.getElementById('hsTitle').textContent = h.title;
+      document.getElementById('hsDesc').textContent = h.desc;
+      document.getElementById('hsActionBtn').onclick = () => openBookingModal(h.act);
+    }
+
+    // ==================== MULTI-LANGUAGE (EN, FR, DE, PT) ====================
+    let currentLang = 'en';
+
+    const translations = {
+      en: {
+        flag: '🇬🇧', code: 'EN',
+        nav_lab: 'Field Lab', nav_adventures: 'Adventures', nav_finder: 'Adventure Quiz', nav_spots: 'Island Spots', nav_reviews: 'Reviews', nav_faq: 'FAQ',
+        btn_book_now: 'Book Now',
+        hero_pill_status: 'Conditions Optimal',
+        hero_subtitle_em: 'RAW and real.',
+        hero_desc: 'Coasteering, canyoning and volcanic rock climbing led by Marcos Correia—born and raised on these cliffs. Strictly small groups, zero mass tourism.',
+        hero_cta_primary: 'Check Availability',
+        hero_cta_secondary: 'Take the 5-Question Quiz',
+        pulse_title: 'Madeira Field Telemetry',
+        tel_temp: 'Water / Air', tel_cond: 'Swell / Flow', tel_crowd: 'Crowd Index',
+        stat_groups: 'Small Groups Only', stat_guide: 'Local Technical Guide', stat_gear: 'Photos & Gear Included',
+        feat1_t: 'Slackline Over Water', feat1_d: 'The only coasteering in Madeira featuring an ocean slackline & boat access.',
+        feat2_t: 'Born & Raised Local', feat2_d: 'Marcos knows every hidden cove, tide shift, and secret canyon route.',
+        feat3_t: 'Quality Over Volume', feat3_d: 'Capped at 12 guests (4 for climbing) so you never wait in line at cliffs.',
+        feat4_t: 'Off-Peak Timing', feat4_d: 'We schedule around the crowds so you experience Madeira raw and quiet.',
+        lab_eyebrow: 'Interactive Field Simulator', lab_title: 'Dial in your', lab_title_em: 'thrill meter.',
+        lab_sub: "Drag the adrenaline slider or inspect interactive hotspots on a Madeira expedition profile—even if you're just browsing out of curiosity.",
+        lab_slider_lbl: 'Adrenaline & Verticality', lab_chill: '01 · CHILL & SCENIC', lab_mid: '05 · FLOW', lab_max: '10 · FULL SEND',
+        lab_metric_jump: 'Max Drop / Rappel', lab_metric_pulse: 'Est. Heart Rate', lab_metric_opt: 'Optional Bypass', lab_metric_match: 'Best Fit',
+        xray_tag: 'Interactive Expedition Anatomy', xray_title: 'Tap any hotspot to inspect the terrain',
+        act_eyebrow: 'Signature Experiences', act_title: 'Choose your next', act_title_em: 'adventure.',
+        filter_all: 'All (3)', badge_popular: 'Most Popular', btn_details: 'Details', btn_book: 'Book →',
+        card_coast_desc: "Swim into sea caves, traverse volcanic cliffs, test your balance on Madeira's only ocean slackline, and jump into crystal-clear Atlantic waters. All jumps are optional.",
+        card_canyon_desc: "Descend deep into Madeira's ancient emerald valleys. Rappel down roaring waterfalls, slide through sculpted basalt chutes, and plunge into pure mountain pools.",
+        card_climb_desc: "Scale dramatic volcanic crags suspended above the Atlantic or high in the peaks. Routes tailored strictly to your grade with 1-on-1 coaching from Marcos.",
+        combo_title: 'Want the canyon or coastline all to yourselves?',
+        combo_desc: 'Book a private session for couples, families, or friends—or combine Coasteering + Canyoning across two days and save 10%.',
+        quiz_eyebrow: 'Interactive 5-Question Quiz', quiz_title: 'Which adventure', quiz_title_em: 'fits you best?',
+        quiz_sub: 'Answer 5 quick questions and discover whether Coasteering, Canyoning, or Rock Climbing is your ideal match in Madeira.',
+        quiz_back: 'Previous question', quiz_hint: 'Click an option to continue',
+        quiz_result_tag: 'Your Ideal Madeira Adventure', quiz_retake: 'Retake Quiz',
+        q_step: (i) => `Question ${i + 1} of 5`,
+        questions: [
+          {
+            q: "1. What kind of landscape calls to you most?",
+            opts: [
+              { text: "Turquoise Atlantic ocean, sea caves & coastal cliffs", scores: { coast: 3, canyon: 0, climb: 1 } },
+              { text: "Lush green jungle gorges, waterfalls & river pools", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "High volcanic rock walls with panoramic mountain views", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "2. How do you feel about being in the water?",
+            opts: [
+              { text: "Love it! Swimming and jumping into the ocean sounds amazing", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "I enjoy freshwater waterfalls and sliding down natural chutes", scores: { coast: 1, canyon: 3, climb: 0 } },
+              { text: "I'd rather stay completely dry on solid rock", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "3. Which physical challenge excites you most?",
+            opts: [
+              { text: "Cliff jumps (optional up to 10m) & balancing on an ocean slackline", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Rappelling down cascading waterfalls on ropes", scores: { coast: 0, canyon: 3, climb: 1 } },
+              { text: "Using strength, balance & technique to climb vertical routes", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "4. What is your ideal group vibe?",
+            opts: [
+              { text: "Fun, social small group (up to 12) with a scenic boat ride", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Team exploration through hidden forest canyons (up to 12)", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Ultra-intimate session (max 4 guests) with 1-on-1 coaching", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "5. What is your current experience level?",
+            opts: [
+              { text: "First-timer looking for pure fun & optional adrenaline", scores: { coast: 3, canyon: 2, climb: 1 } },
+              { text: "Active explorer ready to learn rope rappelling in nature", scores: { coast: 1, canyon: 3, climb: 1 } },
+              { text: "Want to test my grip, focus & vertical climbing movement", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          }
+        ],
+        results: {
+          coast: {
+            name: "Coasteering",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1530870110042-98b2cb110834?auto=format&fit=crop&w=900&q=80",
+            desc: "You belong where volcanic cliffs meet the Atlantic! Swim into hidden sea caves, try Madeira's only slackline over the ocean, enjoy a scenic boat ride, and take optional jumps up to 10m."
+          },
+          canyon: {
+            name: "Canyoning",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=80",
+            desc: "Madeira's ancient emerald valleys are calling you! Rappel down roaring waterfalls, slide down natural rock chutes, and plunge into crystal mountain pools with Marcos."
+          },
+          climb: {
+            name: "Rock Climbing",
+            price: 80,
+            img: "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
+            desc: "Vertical volcanic basalt is your playground! With strictly 4 guests max, Marcos will tailor routes to your exact level above the Atlantic horizon."
+          }
+        }
+      },
+
+      fr: {
+        flag: '🇫🇷', code: 'FR',
+        nav_lab: 'Labo Terrain', nav_adventures: 'Aventures', nav_finder: 'Quiz Aventure', nav_spots: 'Spots de l’Île', nav_reviews: 'Avis', nav_faq: 'FAQ',
+        btn_book_now: 'Réserver',
+        hero_pill_status: 'Conditions Optimales',
+        hero_subtitle_em: 'BRUTE et authentique.',
+        hero_desc: 'Coasteering, canyoning et escalade volcanique avec Marcos Correia — né et élevé sur ces falaises. Petits groupes uniquement, zéro tourisme de masse.',
+        hero_cta_primary: 'Voir les Disponibilités',
+        hero_cta_secondary: 'Faire le Quiz (5 Questions)',
+        pulse_title: 'Télémétrie Madère',
+        tel_temp: 'Eau / Air', tel_cond: 'Houle / Débit', tel_crowd: 'Affluence',
+        stat_groups: 'Petits Groupes Uniquement', stat_guide: 'Guide Technique Local', stat_gear: 'Photos & Équipement Inclus',
+        feat1_t: 'Slackline sur l’Océan', feat1_d: 'Le seul coasteering de Madère avec slackline au-dessus de l’eau et accès en bateau.',
+        feat2_t: 'Guide Né à Madère', feat2_d: 'Marcos connaît chaque crique secrète, les marées et les canyons cachés.',
+        feat3_t: 'Qualité Avant Quantité', feat3_d: 'Limité à 12 personnes (4 pour l’escalade) pour ne jamais attendre sur les falaises.',
+        feat4_t: 'Horaires Décalés', feat4_d: 'Nous évitons la foule pour vous faire vivre Madère au calme et au naturel.',
+        lab_eyebrow: 'Simulateur Interactif', lab_title: 'Réglez votre', lab_title_em: 'niveau de sensations.',
+        lab_sub: 'Faites glisser le curseur ou touchez les points interactifs du terrain — même simplement par curiosité.',
+        lab_slider_lbl: 'Adrénaline & Verticalité', lab_chill: '01 · ZEN & VUES', lab_mid: '05 · FLUIDE', lab_max: '10 · EXTRÊME',
+        lab_metric_jump: 'Saut / Rappel Max', lab_metric_pulse: 'Rythme Estimé', lab_metric_opt: 'Contournement', lab_metric_match: 'Idéal Pour',
+        xray_tag: 'Anatomie de l’Expédition', xray_title: 'Cliquez sur une zone pour explorer',
+        act_eyebrow: 'Expériences Signatures', act_title: 'Choisissez votre prochaine', act_title_em: 'aventure.',
+        filter_all: 'Toutes (3)', badge_popular: 'Plus Populaire', btn_details: 'Détails', btn_book: 'Réserver →',
+        card_coast_desc: "Nagez dans des grottes marines, longez les falaises volcaniques, testez notre slackline sur l'océan et sautez dans l'Atlantique. Tous les sauts sont optionnels.",
+        card_canyon_desc: "Descendez au cœur des vallées émeraude de Madère. Rappel sous des cascades, toboggans naturels et vasques d'eau pure.",
+        card_climb_desc: "Grimpez sur du basalte volcanique face à l'Atlantique ou sur les sommets. Voies adaptées à votre niveau en petit comité.",
+        combo_title: 'Envie du canyon ou de la côte rien que pour vous ?',
+        combo_desc: 'Réservez une sortie privée en couple, famille ou entre amis — ou combinez Coasteering + Canyoning sur 2 jours (-10%).',
+        quiz_eyebrow: 'Quiz Interactif · 5 Questions', quiz_title: 'Quelle aventure', quiz_title_em: 'vous correspond ?',
+        quiz_sub: 'Répondez à 5 questions rapides pour découvrir si le Coasteering, le Canyoning ou l’Escalade est fait pour vous.',
+        quiz_back: 'Question précédente', quiz_hint: 'Cliquez sur une réponse pour continuer',
+        quiz_result_tag: 'Votre Aventure Idéale à Madère', quiz_retake: 'Recommencer le Quiz',
+        q_step: (i) => `Question ${i + 1} sur 5`,
+        questions: [
+          {
+            q: "1. Quel paysage vous attire le plus ?",
+            opts: [
+              { text: "L'océan Atlantique turquoise, grottes marines et falaises côtières", scores: { coast: 3, canyon: 0, climb: 1 } },
+              { text: "Gorges verdoyantes, cascades et piscines naturelles en forêt", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Parois rocheuses volcaniques avec vue panoramique sur les sommets", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "2. Quel est votre rapport à l'eau ?",
+            opts: [
+              { text: "J'adore ! Nager et sauter dans l'océan me fait rêver", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "J'aime les cascades d'eau douce et les toboggans naturels", scores: { coast: 1, canyon: 3, climb: 0 } },
+              { text: "Je préfère rester au sec sur la roche", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "3. Quel défi physique vous excite le plus ?",
+            opts: [
+              { text: "Sauts dans l'océan (optionnels jusqu'à 10m) & slackline sur l'eau", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Descendre des cascades en rappel sur corde", scores: { coast: 0, canyon: 3, climb: 1 } },
+              { text: "Utiliser force, équilibre et technique pour grimper en falaise", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "4. Quelle ambiance de groupe préférez-vous ?",
+            opts: [
+              { text: "Petit groupe convivial (max 12) avec sortie en bateau incluse", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Exploration d'équipe dans les canyons cachés (max 12)", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Session ultra-privée (max 4 personnes) avec coaching personnalisé", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "5. Quel est votre niveau d'expérience ?",
+            opts: [
+              { text: "Débutant cherchant du fun pur et de l'adrénaline optionnelle", scores: { coast: 3, canyon: 2, climb: 1 } },
+              { text: "Explorateur actif prêt à apprendre le rappel en cascade", scores: { coast: 1, canyon: 3, climb: 1 } },
+              { text: "Envie de tester ma technique et mon mental sur le rocher", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          }
+        ],
+        results: {
+          coast: {
+            name: "Coasteering",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1530870110042-98b2cb110834?auto=format&fit=crop&w=900&q=80",
+            desc: "Votre élément est là où la lave rencontre l'Atlantique ! Explorez des grottes marines, testez l'unique slackline sur l'océan de Madère, profitez d'une balade en bateau et de sauts optionnels jusqu'à 10m."
+          },
+          canyon: {
+            name: "Canyoning",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=80",
+            desc: "Les vallées émeraude de Madère vous appellent ! Descendez des cascades en rappel, glissez sur des toboggans sculptés par l'eau et plongez dans des vasques cristallines avec Marcos."
+          },
+          climb: {
+            name: "Rock Climbing",
+            price: 80,
+            img: "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
+            desc: "Les falaises de basalte volcanique sont votre terrain de jeu ! Limité à 4 grimpeurs maximum, Marcos adapte les voies à votre niveau face à l'océan."
+          }
+        }
+      },
+
+      de: {
+        flag: '🇩🇪', code: 'DE',
+        nav_lab: 'Feld-Labor', nav_adventures: 'Abenteuer', nav_finder: 'Abenteuer-Quiz', nav_spots: 'Spots auf Madeira', nav_reviews: 'Bewertungen', nav_faq: 'FAQ',
+        btn_book_now: 'Jetzt Buchen',
+        hero_pill_status: 'Optimale Bedingungen',
+        hero_subtitle_em: 'WILD und echt.',
+        hero_desc: 'Coasteering, Canyoning und vulkanisches Felsklettern mit Marcos Correia — auf diesen Klippen geboren und aufgewachsen. Kleine Gruppen, null Massentourismus.',
+        hero_cta_primary: 'Verfügbarkeit Prüfen',
+        hero_cta_secondary: '5-Fragen-Quiz Starten',
+        pulse_title: 'Madeira Live-Daten',
+        tel_temp: 'Wasser / Luft', tel_cond: 'Welle / Pegel', tel_crowd: 'Andrang',
+        stat_groups: 'Nur Kleine Gruppen', stat_guide: 'Lokaler Profi-Guide', stat_gear: 'Fotos & Ausrüstung Inkl.',
+        feat1_t: 'Slackline über dem Meer', feat1_d: 'Das einzige Coasteering auf Madeira mit Ozean-Slackline & Bootstransfer.',
+        feat2_t: 'Einheimischer Guide', feat2_d: 'Marcos kennt jede versteckte Bucht, Gezeitenströmung und geheime Schlucht.',
+        feat3_t: 'Qualität statt Masse', feat3_d: 'Maximal 12 Gäste (4 beim Klettern) – keine Warteschlangen an den Felsen.',
+        feat4_t: 'Abseits der Massen', feat4_d: 'Wir starten außerhalb der Stoßzeiten für ein ruhiges, echtes Naturerlebnis.',
+        lab_eyebrow: 'Interaktiver Simulator', lab_title: 'Stelle deinen', lab_title_em: 'Kick-Regler ein.',
+        lab_sub: 'Ziehe den Adrenalin-Regler oder klicke auf die Terrain-Punkte – auch einfach nur zum Stöbern.',
+        lab_slider_lbl: 'Adrenalin & Höhe', lab_chill: '01 · ENTSPANNT', lab_mid: '05 · FLOW', lab_max: '10 · VOLLGAS',
+        lab_metric_jump: 'Max. Sprung / Abseilen', lab_metric_pulse: 'Geschätzter Puls', lab_metric_opt: 'Alternative', lab_metric_match: 'Top-Match',
+        xray_tag: 'Interaktive Gelände-Ansicht', xray_title: 'Tippe auf einen Punkt im Gelände',
+        act_eyebrow: 'Unsere Erlebnisse', act_title: 'Wähle dein nächstes', act_title_em: 'Abenteuer.',
+        filter_all: 'Alle (3)', badge_popular: 'Am Beliebtesten', btn_details: 'Details', btn_book: 'Buchen →',
+        card_coast_desc: "Schwimme in Meereshöhlen, quere Vulkanfelsen, balanciere auf Madeiras einziger Ozean-Slackline und springe in den Atlantik. Alle Sprünge sind optional.",
+        card_canyon_desc: "Steige hinab in Madeiras smaragdgrüne Schluchten. Seile dich an Wasserfällen ab, rutsche über glatte Basaltfelsen und springe in kristallklare Bergpools.",
+        card_climb_desc: "Klettere an dramatischen Basaltwänden hoch über dem Atlantik oder in den Bergen. Routen exakt für dein Level mit persönlichem Coaching.",
+        combo_title: 'Schlucht oder Küste ganz für euch allein?',
+        combo_desc: 'Buche eine Privattour für Paare, Familien oder Freunde — oder kombiniere Coasteering + Canyoning an 2 Tagen und spare 10%.',
+        quiz_eyebrow: 'Interaktives 5-Fragen-Quiz', quiz_title: 'Welches Abenteuer', quiz_title_em: 'passt zu dir?',
+        quiz_sub: 'Beantworte 5 kurze Fragen und finde heraus, ob Coasteering, Canyoning oder Felsklettern perfekt für dich ist.',
+        quiz_back: 'Vorherige Frage', quiz_hint: 'Klicke auf eine Antwort, um fortzufahren',
+        quiz_result_tag: 'Dein Ideales Madeira-Abenteuer', quiz_retake: 'Quiz Wiederholen',
+        q_step: (i) => `Frage ${i + 1} von 5`,
+        questions: [
+          {
+            q: "1. Welche Landschaft fasziniert dich am meisten?",
+            opts: [
+              { text: "Türkisfarbener Atlantik, Meereshöhlen & vulkanische Küstenklippen", scores: { coast: 3, canyon: 0, climb: 1 } },
+              { text: "Tiefgrüne Dschungelschluchten, Wasserfälle & Naturpools", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Steile Vulkanfelswände mit Panoramablick über die Berge", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "2. Wie stehst du zum Thema Wasser?",
+            opts: [
+              { text: "Ich liebe es! Schwimmen und Klippenspringen im Meer klingt perfekt", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Ich mag frische Wasserfälle und natürliche Felsrutschen", scores: { coast: 1, canyon: 3, climb: 0 } },
+              { text: "Ich bleibe lieber komplett trocken am festen Fels", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "3. Welche Herausforderung reizt dich am meisten?",
+            opts: [
+              { text: "Klippensprünge (optional bis 10m) & Balancieren auf der Ozean-Slackline", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Abseilen an tosenden Wasserfällen mitten im Lorbeerwald", scores: { coast: 0, canyon: 3, climb: 1 } },
+              { text: "Mit Kraft, Balance und Technik vertikale Routen hochklettern", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "4. Welche Gruppengröße passt am besten zu dir?",
+            opts: [
+              { text: "Lockere Kleingruppe (max. 12) inklusive Bootsfahrt entlang der Küste", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Gemeinsame Canyon-Expedition durch versteckte Täler (max. 12)", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Extrem kleine Gruppe (max. 4 Gäste) mit 1-zu-1-Coaching", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "5. Wie viel Erfahrung bringst du mit?",
+            opts: [
+              { text: "Einsteiger – ich suche Spaß und optionales Adrenalin", scores: { coast: 3, canyon: 2, climb: 1 } },
+              { text: "Aktiver Entdecker – bereit, Abseiltechnik in der Natur zu lernen", scores: { coast: 1, canyon: 3, climb: 1 } },
+              { text: "Ich möchte Griffkraft, Fokus und Klettertechnik testen", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          }
+        ],
+        results: {
+          coast: {
+            name: "Coasteering",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1530870110042-98b2cb110834?auto=format&fit=crop&w=900&q=80",
+            desc: "Dein Element ist dort, wo Vulkanfelsen auf den Atlantik treffen! Schwimme durch Meereshöhlen, teste Madeiras einzige Ozean-Slackline, genieße die Bootsfahrt und optionale Sprünge bis 10m."
+          },
+          canyon: {
+            name: "Canyoning",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=80",
+            desc: "Madeiras smaragdgrüne Schluchten rufen nach dir! Seile dich durch Wasserfälle ab, rutsche über glatte Basaltbahnen und springe mit Marcos in glasklare Bergpools."
+          },
+          climb: {
+            name: "Rock Climbing",
+            price: 80,
+            img: "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
+            desc: "Vertikaler Vulkanbasalt ist dein Spielplatz! Mit maximal 4 Kletterern stimmt Marcos jede Route und Technik perfekt auf dich ab."
+          }
+        }
+      },
+
+      pt: {
+        flag: '🇵🇹', code: 'PT',
+        nav_lab: 'Lab Terreno', nav_adventures: 'Aventuras', nav_finder: 'Quiz Aventura', nav_spots: 'Locais na Ilha', nav_reviews: 'Avaliações', nav_faq: 'FAQ',
+        btn_book_now: 'Reservar',
+        hero_pill_status: 'Condições Ideais',
+        hero_subtitle_em: 'CRUA e real.',
+        hero_desc: 'Coasteering, canyoning e escalada em rocha vulcânica com Marcos Correia — nascido e criado nestas falésias. Grupos pequenos, zero turismo de massas.',
+        hero_cta_primary: 'Ver Disponibilidade',
+        hero_cta_secondary: 'Fazer Quiz de 5 Perguntas',
+        pulse_title: 'Telemetria Madeira',
+        tel_temp: 'Água / Ar', tel_cond: 'Ondulação / Caudal', tel_crowd: 'Enchente',
+        stat_groups: 'Apenas Grupos Pequenos', stat_guide: 'Guia Técnico Local', stat_gear: 'Fotos & Material Incluído',
+        feat1_t: 'Slackline Sobre o Mar', feat1_d: 'O único coasteering na Madeira com slackline sobre o oceano e acesso de barco.',
+        feat2_t: 'Nascido e Criado Cá', feat2_d: 'O Marcos conhece cada enseada escondida, maré e trilho secreto nas ribeiras.',
+        feat3_t: 'Qualidade Acima de Tudo', feat3_d: 'Máximo de 12 pessoas (4 na escalada) para nunca esperares em filas.',
+        feat4_t: 'Horários Fora de Pico', feat4_d: 'Evitamos as multidões para viveres a Madeira no seu estado mais puro.',
+        lab_eyebrow: 'Simulador Interativo', lab_title: 'Afina o teu nível', lab_title_em: 'de adrenalina.',
+        lab_sub: 'Arrasta o regulador ou clica nos pontos do terreno — mesmo que tenhas aberto o site só por curiosidade.',
+        lab_slider_lbl: 'Adrenalina & Verticalidade', lab_chill: '01 · DESCONTRAÍDO', lab_mid: '05 · RITMO', lab_max: '10 · NO LIMITE',
+        lab_metric_jump: 'Salto / Rapel Máx.', lab_metric_pulse: 'Pulsação Est.', lab_metric_opt: 'Alternativa', lab_metric_match: 'Melhor Match',
+        xray_tag: 'Anatomia da Expedição', xray_title: 'Clica num ponto do cenário para explorar',
+        act_eyebrow: 'Experiências Exclusivas', act_title: 'Escolhe a tua próxima', act_title_em: 'aventura.',
+        filter_all: 'Todas (3)', badge_popular: 'Mais Popular', btn_details: 'Detalhes', btn_book: 'Reservar →',
+        card_coast_desc: "Nada em grutas marinhas, percorre falésias vulcânicas, testa o equilíbrio no nosso slackline sobre o mar e salta para o Atlântico. Todos os saltos são opcionais.",
+        card_canyon_desc: "Desce pelos vales verdejantes da Madeira. Faz rapel em cascatas, desliza em escorregas naturais de basalto e mergulha em lagoas cristalinas.",
+        card_climb_desc: "Escala paredes vulcânicas suspensas sobre o Atlântico ou nos picos. Vias ajustadas ao teu nível com acompanhamento próximo do Marcos.",
+        combo_title: 'Queres o canyon ou a costa só para o teu grupo?',
+        combo_desc: 'Marca uma sessão privada para casais, famílias ou amigos — ou combina Coasteering + Canyoning em 2 dias com 10% de desconto.',
+        quiz_eyebrow: 'Quiz Interativo · 5 Perguntas', quiz_title: 'Qual a aventura', quiz_title_em: 'ideal para ti?',
+        quiz_sub: 'Responde a 5 perguntas rápidas e descobre se Coasteering, Canyoning ou Escalada é a tua cara na Madeira.',
+        quiz_back: 'Pergunta anterior', quiz_hint: 'Clica numa opção para avançar',
+        quiz_result_tag: 'A Tua Aventura Ideal na Madeira', quiz_retake: 'Repetir Quiz',
+        q_step: (i) => `Pergunta ${i + 1} de 5`,
+        questions: [
+          {
+            q: "1. Que tipo de paisagem te atrai mais?",
+            opts: [
+              { text: "Oceano Atlântico cristalino, grutas marinhas e falésias costeiras", scores: { coast: 3, canyon: 0, climb: 1 } },
+              { text: "Ribeiras na floresta Laurissilva, cascatas e lagoas naturais", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Paredes de rocha vulcânica com vistas panorâmicas de montanha", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "2. Qual é a tua relação com a água?",
+            opts: [
+              { text: "Adoro! Nadar e saltar para o mar parece-me incrível", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Gosto de cascatas de água doce e escorregas naturais na rocha", scores: { coast: 1, canyon: 3, climb: 0 } },
+              { text: "Prefiro manter-me seco em rocha firme", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "3. Que desafio físico te entusiasma mais?",
+            opts: [
+              { text: "Saltos para o mar (opcionais até 10m) e slackline sobre o oceano", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Descer cascatas em rapel com cordas", scores: { coast: 0, canyon: 3, climb: 1 } },
+              { text: "Usar força, equilíbrio e técnica para escalar vias verticais", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "4. Qual o ambiente de grupo ideal para ti?",
+            opts: [
+              { text: "Grupo pequeno e divertido (máx. 12) com passeio de barco incluído", scores: { coast: 3, canyon: 1, climb: 0 } },
+              { text: "Exploração em equipa por ribeiras escondidas (máx. 12)", scores: { coast: 0, canyon: 3, climb: 0 } },
+              { text: "Sessão super íntima (máx. 4 pessoas) com treino 1-para-1", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          },
+          {
+            q: "5. Qual é o teu nível de experiência atual?",
+            opts: [
+              { text: "Iniciante à procura de diversão pura e adrenalina opcional", scores: { coast: 3, canyon: 2, climb: 1 } },
+              { text: "Explorador ativo pronto para aprender rapel em cascatas", scores: { coast: 1, canyon: 3, climb: 1 } },
+              { text: "Quero testar a minha técnica, foco e movimento na rocha", scores: { coast: 0, canyon: 0, climb: 3 } }
+            ]
+          }
+        ],
+        results: {
+          coast: {
+            name: "Coasteering",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1530870110042-98b2cb110834?auto=format&fit=crop&w=900&q=80",
+            desc: "O teu lugar é onde a lava encontra o Atlântico! Nada por grutas marinhas, experimenta o único slackline sobre o mar na Madeira, aproveita o passeio de barco e saltos opcionais até 10m."
+          },
+          canyon: {
+            name: "Canyoning",
+            price: 70,
+            img: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=900&q=80",
+            desc: "Os vales esmeralda da Madeira chamam por ti! Desce cascatas em rapel, desliza em escorregas naturais esculpidos na rocha e mergulha em lagoas puras com o Marcos."
+          },
+          climb: {
+            name: "Rock Climbing",
+            price: 80,
+            img: "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
+            desc: "As paredes de basalto vulcânico são o teu palco! Com limite estrito de 4 pessoas, o Marcos adapta as vias ao teu nível com vista infinita para o Atlântico."
+          }
+        }
+      }
+    };
+
+    function toggleLangDropdown() {
+      playClickSfx();
+      document.getElementById('langMenu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('langDropdownWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('langMenu').classList.add('hidden');
+      }
+    });
+
+    function setLanguage(lang) {
+      playClickSfx();
+      currentLang = lang;
+      const t = translations[lang];
+      document.documentElement.lang = lang;
+
+      document.getElementById('currentFlag').textContent = t.flag;
+      document.getElementById('currentLangCode').textContent = t.code;
+      document.getElementById('langMenu').classList.add('hidden');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) {
+          el.textContent = t[key];
+        }
+      });
+
+      renderQuiz();
+      if (!document.getElementById('quizResultView').classList.contains('hidden')) {
+        showQuizResult();
+      }
+    }
+
+    // ==================== 5-QUESTION QUIZ ENGINE ====================
+    let quizIndex = 0;
+    let quizAnswers = [];
+
+    function renderQuiz() {
+      const t = translations[currentLang];
+      const qObj = t.questions[quizIndex];
+
+      document.getElementById('quizStepLabel').textContent = t.q_step(quizIndex);
+      const pct = Math.round(((quizIndex + 1) / 5) * 100);
+      document.getElementById('quizPercentLabel').textContent = `${pct}%`;
+      document.getElementById('quizProgressBar').style.width = `${pct}%`;
+      document.getElementById('quizQuestionText').textContent = qObj.q;
+
+      const backBtn = document.getElementById('quizBackBtn');
+      if (quizIndex > 0) {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      const list = document.getElementById('quizOptionsList');
+      list.innerHTML = qObj.opts.map((opt, idx) => {
+        const isSelected = quizAnswers[quizIndex] === idx;
+        const borderClass = isSelected
+          ? 'border-amber-500 bg-amber-500/15 text-white'
+          : 'border-white/10 bg-basalt hover:border-amber-500/50 hover:bg-white/5 text-stone-200';
+        return `
+          <button onclick="answerQuestion(${idx})" class="w-full text-left p-4 sm:p-5 rounded-2xl border ${borderClass} transition flex items-center justify-between gap-4 group cursor-pointer">
+            <span class="text-sm sm:text-base font-medium">${opt.text}</span>
+            <span class="w-7 h-7 rounded-full border border-white/15 group-hover:border-amber-400 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function answerQuestion(optIdx) {
+      playClickSfx();
+      quizAnswers[quizIndex] = optIdx;
+      if (quizIndex < 4) {
+        quizIndex++;
+        renderQuiz();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function prevQuestion() {
+      playClickSfx();
+      if (quizIndex > 0) {
+        quizIndex--;
+        renderQuiz();
+      }
+    }
+
+    function showQuizResult() {
+      const t = translations[currentLang];
+      let totals = { coast: 0, canyon: 0, climb: 0 };
+
+      quizAnswers.forEach((chosenOptIdx, qIdx) => {
+        const s = t.questions[qIdx].opts[chosenOptIdx].scores;
+        totals.coast += s.coast;
+        totals.canyon += s.canyon;
+        totals.climb += s.climb;
+      });
+
+      const maxPossible = 15;
+      const pctCoast = Math.min(100, Math.round((totals.coast / maxPossible) * 100));
+      const pctCanyon = Math.min(100, Math.round((totals.canyon / maxPossible) * 100));
+      const pctClimb = Math.min(100, Math.round((totals.climb / maxPossible) * 100));
+
+      let winnerKey = 'coast';
+      if (totals.canyon > totals.coast && totals.canyon >= totals.climb) {
+        winnerKey = 'canyon';
+      } else if (totals.climb > totals.coast && totals.climb > totals.canyon) {
+        winnerKey = 'climb';
+      }
+
+      const winner = t.results[winnerKey];
+      const winnerPct = winnerKey === 'coast' ? pctCoast : (winnerKey === 'canyon' ? pctCanyon : pctClimb);
+
+      document.getElementById('quizPlayView').classList.add('hidden');
+      document.getElementById('quizResultView').classList.remove('hidden');
+
+      document.getElementById('resImage').src = winner.img;
+      document.getElementById('resMatchBadge').textContent = `${Math.max(winnerPct, 85)}% Match`;
+      document.getElementById('resTitle').textContent = winner.name;
+      document.getElementById('resDesc').textContent = winner.desc;
+
+      document.getElementById('scoreCoastTxt').textContent = `${pctCoast}%`;
+      document.getElementById('scoreCoastBar').style.width = `${pctCoast}%`;
+
+      document.getElementById('scoreCanyonTxt').textContent = `${pctCanyon}%`;
+      document.getElementById('scoreCanyonBar').style.width = `${pctCanyon}%`;
+
+      document.getElementById('scoreClimbTxt').textContent = `${pctClimb}%`;
+      document.getElementById('scoreClimbBar').style.width = `${pctClimb}%`;
+
+      const bookBtn = document.getElementById('resBookBtn');
+      bookBtn.textContent = `${t.btn_book_now} — ${winner.name} (€${winner.price}) →`;
+      bookBtn.onclick = () => openBookingModal(winner.name);
+      lucide.createIcons();
+    }
+
+    function resetQuiz() {
+      playClickSfx();
+      quizIndex = 0;
+      quizAnswers = [];
+      document.getElementById('quizResultView').classList.add('hidden');
+      document.getElementById('quizPlayView').classList.remove('hidden');
+      renderQuiz();
+    }
+
+    renderQuiz();
+
+    // ==================== HERO SLIDES & MOBILE MENU ====================
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dot');
+
+    function setHeroSlide(index) {
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      dots.forEach((d, i) => {
+        if (i === index) {
+          d.classList.add('w-8', 'bg-amber-400');
+          d.classList.remove('w-2', 'bg-white/40');
+        } else {
+          d.classList.remove('w-8', 'bg-amber-400');
+          d.classList.add('w-2', 'bg-white/40');
+        }
+      });
+      currentSlide = index;
+    }
+
+    setInterval(() => {
+      setHeroSlide((currentSlide + 1) % slides.length);
+    }, 6000);
+
+    function filterActivities(cat, btn) {
+      playClickSfx();
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-amber-500', 'text-obsidian', 'font-semibold');
+        b.classList.add('text-stone-300', 'font-medium');
+      });
+      btn.classList.add('bg-amber-500', 'text-obsidian', 'font-semibold');
+      btn.classList.remove('text-stone-300', 'font-medium');
+
+      document.querySelectorAll('.activity-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.category === cat) ? 'flex' : 'none';
+      });
+    }
+
+    const spots = {
+      coasteering: {
+        badge: 'East Coast · Coasteering',
+        drive: '30 min from Funchal',
+        title: "Baía d'Abra / Caniçal",
+        desc: 'Dramatic volcanic peninsulas, sheltered turquoise coves, and crystal visibility. Accessed via boat so you skip the tourist crowds.'
+      },
+      canyoning: {
+        badge: 'Central & North · Canyoning',
+        drive: '25–45 min from Funchal',
+        title: 'Ecological Park & Northern Valleys',
+        desc: 'Lush UNESCO Laurisilva forest gorges with pure spring waterfalls, natural slides, and emerald plunge pools.'
+      },
+      climbing: {
+        badge: 'South & Peaks · Rock Climbing',
+        drive: '20–40 min from Funchal',
+        title: 'Volcanic Sea Cliffs & Mountain Crags',
+        desc: 'Solid basalt columns with routes ranging from 4c to 7b+, bathed in year-round Atlantic sunshine.'
+      },
+      funchal: {
+        badge: 'Meeting & Pickup Hub',
+        drive: 'Daily Departures',
+        title: 'Funchal Base',
+        desc: 'Morning and afternoon departures from Funchal with optional hotel/accommodation transfer coordination.'
+      }
+    };
+
+    function selectSpot(key) {
+      playClickSfx();
+      const s = spots[key];
+      document.getElementById('spotBadge').textContent = s.badge;
+      document.getElementById('spotDrive').textContent = s.drive;
+      document.getElementById('spotTitle').textContent = s.title;
+      document.getElementById('spotDesc').textContent = s.desc;
+    }
+
+    function openBookingModal(activityName) {
+      playClickSfx();
+      const modal = document.getElementById('bookingModal');
+      const select = document.getElementById('bookActivity');
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === activityName) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('bookDate').min = today;
+      if (!document.getElementById('bookDate').value) {
+        document.getElementById('bookDate').value = today;
+      }
+      updateTotal();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateTotal() {
+      const select = document.getElementById('bookActivity');
+      const price = parseFloat(select.options[select.selectedIndex].dataset.price);
+      const guests = parseInt(document.getElementById('bookGuests').value) || 1;
+      document.getElementById('bookTotal').textContent = `€${price * guests}`;
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const act = document.getElementById('bookActivity').value;
+      const date = document.getElementById('bookDate').value;
+      const guests = document.getElementById('bookGuests').value;
+      const name = document.getElementById('bookName').value;
+      const pickup = document.getElementById('bookPickup').value || 'Not specified';
+      const total = document.getElementById('bookTotal').textContent;
+
+      const msg = `Hi Marcos! I'd like to book an adventure with Remote Madeira:%0A` +
+                  `• Activity: ${act}%0A` +
+                  `• Date: ${date}%0A` +
+                  `• Guests: ${guests}%0A` +
+                  `• Name: ${name}%0A` +
+                  `• Pickup/Area: ${pickup}%0A` +
+                  `• Estimated Total: ${total}`;
+
+      window.open(`https://wa.me/351961280511?text=${msg}`, '_blank');
+      closeBookingModal();
+    }
+
+    const detailsData = {
+      coasteering: {
+        badge: '€70 / Person · 3.5–4 Hours',
+        title: 'Coasteering in Madeira',
+        body: 'Explore Madeira’s dramatic volcanic coastline from sea level. Swim through crystal-clear gorges, scramble across basalt ledges, test your balance on our signature ocean slackline, and enjoy a scenic boat ride back along the cliffs.',
+        items: [
+          'Scenic coastal boat transfer included',
+          'Exclusive ocean slackline setup',
+          '5mm wetsuit, buoyancy vest, helmet & specialized grip shoes',
+          'HD photos & videos shared after the tour',
+          'Personal accident & liability insurance'
+        ],
+        act: 'Coasteering'
+      },
+      canyoning: {
+        badge: '€70 / Person · 4–5 Hours',
+        title: 'Canyoning in the Laurisilva',
+        body: 'Step into the prehistoric heart of Madeira. Follow mountain streams through emerald canyons, rappelling down waterfalls with full technical instruction from Marcos, sliding down natural rock chutes, and jumping into crystal pools.',
+        items: [
+          'Routes adapted to your level (Levels 2 to 4)',
+          'Full canyoning wetsuit, harness, descender, helmet & canyon boots',
+          'Dry bags & waterproof containers for essentials',
+          'HD photos & videos included',
+          'Full professional insurance'
+        ],
+        act: 'Canyoning'
+      },
+      climbing: {
+        badge: '€80 / Person · Max 4 Guests',
+        title: 'Volcanic Rock Climbing',
+        body: 'Climb solid volcanic basalt walls overlooking the Atlantic Ocean or high in Madeira’s central peaks. Strictly capped at 4 climbers so Marcos can tailor belaying, movement coaching, and route grades directly to you.',
+        items: [
+          'Ultra-small group (maximum 4 people)',
+          'Climbing shoes, harness, helmet, ropes & hardware provided',
+          'Routes from beginner (4c) to advanced (7b+)',
+          'HD action photography included',
+          'Full professional insurance'
+        ],
+        act: 'Rock Climbing'
+      }
+    };
+
+    function openDetailsModal(key) {
+      playClickSfx();
+      const d = detailsData[key];
+      document.getElementById('detBadge').textContent = d.badge;
+      document.getElementById('detTitle').textContent = d.title;
+      document.getElementById('detBody').textContent = d.body;
+      const list = document.getElementById('detList');
+      list.innerHTML = d.items.map(i => `<li class="flex items-center gap-2"><span class="text-amber-400">✓</span> ${i}</li>`).join('');
+      document.getElementById('detBookBtn').onclick = () => {
+        closeDetailsModal();
+        openBookingModal(d.act);
+      };
+      const modal = document.getElementById('detailsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailsModal() {
+      const modal = document.getElementById('detailsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
